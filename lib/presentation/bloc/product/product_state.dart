@@ -1,0 +1,87 @@
+import 'package:equatable/equatable.dart';
+import 'package:fase5/domain/products/entities/product_entity.dart';
+import '../../../core/errors/domain_failures.dart';
+
+/// Estados para el ProductBloc
+/// 
+/// Define todos los estados posibles de los productos siguiendo
+/// el patrón BLoC con inmutabilidad y comparación por valor.
+abstract class ProductState extends Equatable {
+  const ProductState();
+
+  @override
+  List<Object?> get props => [];
+}
+
+/// Estado inicial - no se han cargado productos aún
+class ProductInitial extends ProductState {
+  const ProductInitial();
+}
+
+/// Estado de carga - productos siendo cargados
+class ProductLoading extends ProductState {
+  const ProductLoading();
+}
+
+/// Estado de éxito - productos cargados correctamente
+class ProductLoaded extends ProductState {
+  final List<ProductEntity> products;
+  final bool hasLoaded;
+
+  const ProductLoaded({
+    required this.products,
+    this.hasLoaded = true,
+  });
+
+  @override
+  List<Object?> get props => [products, hasLoaded];
+
+  /// Método para obtener un producto por ID
+  ProductEntity? getProductById(int id) {
+    try {
+      return products.firstWhere((product) => product.id == id);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Método para crear una copia con nuevos productos
+  ProductLoaded copyWith({
+    List<ProductEntity>? products,
+    bool? hasLoaded,
+  }) {
+    return ProductLoaded(
+      products: products ?? this.products,
+      hasLoaded: hasLoaded ?? this.hasLoaded,
+    );
+  }
+}
+
+/// Estado de error - falló la carga de productos con error tipado
+class ProductError extends ProductState {
+  final DomainFailure failure;
+  final List<ProductEntity> products; // Productos previos (si los hay)
+
+  const ProductError({
+    required this.failure,
+    this.products = const [],
+  });
+
+  @override
+  List<Object?> get props => [failure, products];
+
+  /// Mensaje legible para el usuario
+  String get userMessage {
+    return switch (failure) {
+      NetworkFailure() => 'Problemas de conexión. Verifica tu internet.',
+      TimeoutFailure() => 'La operación tardó demasiado. Intenta de nuevo.',
+      ServerFailure() => 'Error del servidor. Intenta más tarde.',
+      ProductNotFoundFailure() => 'Producto no encontrado.',
+      CategoriesLoadFailure() => 'Error al cargar categorías.',
+      _ => 'Error inesperado. ${failure.message}',
+    };
+  }
+
+  /// Getter de conveniencia para compatibilidad
+  String get message => userMessage;
+}
