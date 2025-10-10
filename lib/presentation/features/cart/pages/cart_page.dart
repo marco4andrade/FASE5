@@ -33,21 +33,18 @@ class _CartPageState extends State<CartPage> {
       error = null;
     });
     
-    final result = await context.read<GetProducts>()();
-    result.fold(
-      (failure) {
-        if (mounted) {
-          setState(() => error = 'Error cargando productos: ${failure.message}');
-        }
-      },
-      (productList) {
-        if (mounted) {
-          setState(() => products = productList);
-          // Solo cargar el carrito después de que los productos estén listos
-          context.read<CartBloc>().add(const CartLoadRequested());
-        }
-      },
-    );
+    try {
+      final productList = await context.read<GetProducts>()();
+      if (mounted) {
+        setState(() => products = productList);
+        // Solo cargar el carrito después de que los productos estén listos
+        context.read<CartBloc>().add(const CartLoadRequested());
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => error = 'Error cargando productos: ${e.toString()}');
+      }
+    }
     
     if (mounted) setState(() => loading = false);
   }

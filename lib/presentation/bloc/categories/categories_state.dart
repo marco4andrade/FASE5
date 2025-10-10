@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import '../../../core/errors/domain_failures.dart';
+import '../../../core/exceptions/app_exceptions.dart';
 
 abstract class CategoriesState extends Equatable {
   const CategoriesState();
@@ -23,7 +23,7 @@ class CategoriesLoaded extends CategoriesState {
 }
 
 class CategoriesError extends CategoriesState {
-  final DomainFailure failure;
+  final AppException failure;
   const CategoriesError(this.failure);
   
   @override
@@ -32,8 +32,8 @@ class CategoriesError extends CategoriesState {
   /// Mensaje legible para el usuario
   String get userMessage {
     return switch (failure) {
-      NetworkFailure() => 'Problemas de conexión al cargar categorías.',
-      CategoriesLoadFailure() => failure.message,
+      NetworkException() => 'Problemas de conexión al cargar categorías.',
+      CategoriesLoadException() => failure.message,
       _ => 'Error al cargar categorías: ${failure.message}',
     };
   }

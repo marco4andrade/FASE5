@@ -1,7 +1,5 @@
 import '../../../domain/products/entities/product_entity.dart';
 import '../../../domain/products/repositories/product_repository.dart';
-import 'package:dartz/dartz.dart';
-import '../../../core/errors/domain_failures.dart';
 
 /// Decorador de cache en memoria simple para lista de productos.
 class CachedProductRepository implements ProductRepository {
@@ -17,11 +15,11 @@ class CachedProductRepository implements ProductRepository {
   bool get _fresh => _lastFetch != null && DateTime.now().difference(_lastFetch!) < ttl;
 
   @override
-  Future<Either<DomainFailure, ProductEntity>> getProduct(int id) async {
+  Future<ProductEntity> getProduct(int id) async {
     if (_cache != null) {
       try {
         final found = _cache!.firstWhere((p) => p.id == id);
-        return Right(found);
+        return found;
       } catch (_) {
         // Product not in cache, continue to fetch from inner
       }
@@ -30,30 +28,34 @@ class CachedProductRepository implements ProductRepository {
   }
 
   @override
-  Future<Either<DomainFailure, List<ProductEntity>>> getProducts() async {
-    if (_cache != null && _fresh) return Right(_cache!);
+  Future<List<ProductEntity>> getProducts() async {
+    if (_cache != null && _fresh) return _cache!;
     
-    final result = await _inner.getProducts();
-    return result.map((data) {
+    try {
+      final data = await _inner.getProducts();
       _cache = data;
       _lastFetch = DateTime.now();
       return data;
-    });
+    } catch (e) {
+      rethrow;
+    }
   }
 
   bool get _categoriesFresh => _categoriesLastFetch != null && DateTime.now().difference(_categoriesLastFetch!) < ttl;
 
   @override
-  Future<Either<DomainFailure, List<String>>> getCategories() async {
+  Future<List<String>> getCategories() async {
     if (_categoriesCache != null && _categoriesFresh) {
-      return Right(_categoriesCache!);
+      return _categoriesCache!;
     }
     
-    final result = await _inner.getCategories();
-    return result.map((data) {
+    try {
+      final data = await _inner.getCategories();
       _categoriesCache = data;
       _categoriesLastFetch = DateTime.now();
       return data;
-    });
+    } catch (e) {
+      rethrow;
+    }
   }
 }

@@ -161,41 +161,105 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
 - **🧵 Stream-based**: Comunicación reactiva entre componentes
 - **⚡ Performance**: Rebuilds optimizados con Equatable
 
-## ⚠️ Gestión de Errores
-
-### Arquitectura de Errores
-
-Implementamos un sistema robusto de manejo de errores:
-
-```dart
-// lib/core/errors/failures.dart
-abstract class Failure {
-  final String message;
-  const Failure(this.message);
-}
-
-class NetworkFailure extends Failure {
-  const NetworkFailure(super.message);
-}
-
-class CacheFailure extends Failure {
-  const CacheFailure(super.message);
-}
-```
-
-### Estrategias de Error Handling
-
-- **🎯 Typed Errors**: Errores tipificados por dominio
-- **🔄 Either Pattern**: Manejo funcional con `Either<Failure, Success>`
-- **📊 Error Logging**: Registro de errores para debugging
-- **👤 User-Friendly Messages**: Mensajes apropiados para el usuario
-- **🔄 Retry Mechanisms**: Mecanismos de reintento automático
-
-### Flujo de Errores
 
 ```
 API Error → Repository → UseCase → BLoC → UI State → User Feedback
 ```
+
+## 🔄 Refactorización de Manejo de Errores
+
+### Migración de Either a Excepciones Nativas
+
+Se realizó una refactorización importante para simplificar el manejo de errores y eliminar la dependencia de `dartz`:
+
+#### **🎯 Objetivos de la Refactorización:**
+- Simplificar el código eliminando el patrón `Either<Failure, T>`
+- Reducir dependencias externas removiendo `dartz`
+- Mantener la arquitectura limpia y separación de responsabilidades
+- Usar excepciones nativas de Dart para un código más familiar
+
+#### **📋 Cambios Implementados:**
+
+**1. Nueva Jerarquía de Excepciones:**
+```dart
+// lib/core/exceptions/app_exceptions.dart
+abstract class AppException implements Exception {
+  final String message;
+  final String code;
+  const AppException({required this.message, required this.code});
+}
+
+class NetworkException extends AppException { ... }
+class TimeoutException extends AppException { ... }
+class ServerException extends AppException { ... }
+class ProductNotFoundException extends AppException { ... }
+```
+
+**2. Interfaces Simplificadas:**
+```dart
+// Antes (con Either)
+abstract class ProductRepository {
+  Future<Either<DomainFailure, List<ProductEntity>>> getProducts();
+}
+
+// Después (con Future directo)
+abstract class ProductRepository {
+  Future<List<ProductEntity>> getProducts();
+}
+```
+
+**3. BLoCs Modernizados:**
+```dart
+// Antes (con fold)
+final result = await _getProducts();
+result.fold(
+  (failure) => emit(ProductsError(failure)),
+  (products) => emit(ProductsLoaded(products)),
+);
+
+// Después (con try/catch)
+try {
+  final products = await _getProducts();
+  emit(ProductsLoaded(products));
+} catch (e) {
+  final exception = e is AppException ? e : UnknownException(...);
+  emit(ProductsError(exception));
+}
+```
+
+#### **⚡ Beneficios Obtenidos:**
+
+- **✅ Código más simple**: Eliminadas las complejidades de `Either` y `fold()`
+- **✅ Mejor legibilidad**: `try/catch` es más familiar para desarrolladores Dart/Flutter
+- **✅ Menos dependencias**: Una dependencia menos en el proyecto (`dartz` removido)
+- **✅ Manejo coherente**: Excepciones estándar de Dart en lugar de tipos personalizados
+- **✅ Arquitectura preservada**: Clean Architecture mantenida sin cambios estructurales
+- **✅ Compatibilidad**: El paquete externo `fakestore_fase3_mandrade v2.2.0` maneja internamente los errores
+
+#### **🏗️ Arquitectura Post-Refactorización:**
+
+```
+📦 External Package (fakestore_fase3_mandrade v2.2.0)
+    ↓ Either<Failure, T>
+📁 DataSources
+    ↓ fold() → throw AppException
+📁 Repositories  
+    ↓ Future<T> throws AppException
+📁 UseCases
+    ↓ Future<T> throws AppException
+📁 BLoCs
+    ↓ try/catch → emit states
+📱 UI
+```
+
+#### **🔍 Flujo de Errores Actualizado:**
+
+```
+External API → Either<Failure,T> → DataSource.fold() → throw AppException 
+    → Repository → UseCase → BLoC.try/catch → UI State → User Feedback
+```
+
+**Estado Final:** ✅ 0 errores de compilación, arquitectura limpia preservada, funcionalidad mantenida.
 
 ## 🎨 Sistema de Diseño
 

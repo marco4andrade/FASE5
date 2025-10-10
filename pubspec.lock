@@ -58,7 +58,7 @@ packages:
     source: hosted
     version: "1.0.8"
   dartz:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: dartz
       sha256: e6acf34ad2e31b1eb00948692468c30ab48ac8250e0f0df661e29f12dd252168
@@ -85,10 +85,10 @@ packages:
     dependency: "direct main"
     description:
       name: fakestore_fase3_mandrade
-      sha256: d0e9e25dea14cff671bdcd288443e27a660ac14d013984c07e13692f93761460
+      sha256: "120627054150adfe2345802a18aaaf5a50932daf38d239e69cef9665892ffb27"
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.0"
+    version: "2.2.0"
   fase4_system_design:
     dependency: "direct main"
     description:

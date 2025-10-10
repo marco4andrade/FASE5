@@ -40,7 +40,7 @@ class ProductsGridWidget extends StatelessWidget {
           imageUrl: product.imageUrl,
           imageFit: BoxFit.cover,
           imageHeight: 120,
-          title: product.title,
+          title: _truncateTitle(product.title),
           subtitle: product.category,
           content: Align(
             alignment: Alignment.bottomLeft,
@@ -50,5 +50,13 @@ class ProductsGridWidget extends StatelessWidget {
         );
       },
     );
+  }
+
+  String _truncateTitle(String title) {
+    const maxLength = 35;
+    if (title.length <= maxLength) {
+      return title;
+    }
+    return '${title.substring(0, maxLength)}...';
   }
 }

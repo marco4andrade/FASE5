@@ -166,26 +166,26 @@ graph TD
 
 ## ❌ Flujo de Manejo de Errores
 
-### Sistema Robusto de Error Handling
+### Sistema Robusto de Error Handling con Excepciones Nativas
 
 ```mermaid
 graph TD
     A[🌐 Llamada a API] --> B{📡 ¿Respuesta recibida?}
-    B -->|❌ No| C[🚫 NetworkFailure]
+    B -->|❌ No| C[🚫 NetworkException]
     B -->|✅ Sí| D{📊 ¿Status code OK?}
     
     D -->|✅ 2xx| E[✅ Datos exitosos]
-    D -->|⚠️ 4xx| F[🚨 ClientFailure]
-    D -->|💥 5xx| G[🚫 ServerFailure]
-    D -->|⏱️ Timeout| H[⏱️ TimeoutFailure]
+    D -->|⚠️ 4xx| F[🚨 ClientException]
+    D -->|💥 5xx| G[🚫 ServerException]
+    D -->|⏱️ Timeout| H[⏱️ TimeoutException]
     
-    C --> I[🔄 Either.left(NetworkFailure)]
-    F --> J[🔄 Either.left(ClientFailure)]
-    G --> K[🔄 Either.left(ServerFailure)]
-    H --> L[🔄 Either.left(TimeoutFailure)]
-    E --> M[✅ Either.right(Data)]
+    C --> I[� throw NetworkException]
+    F --> J[� throw ClientException]
+    G --> K[� throw ServerException]
+    H --> L[� throw TimeoutException]
+    E --> M[✅ return Data]
     
-    I --> N[🎯 BLoC recibe Failure]
+    I --> N[🎯 BLoC catch Exception]
     J --> N
     K --> N
     L --> N
@@ -207,17 +207,16 @@ graph TD
     style T fill:#fff3e0
 ```
 
-**📋 Explicación del Manejo de Errores:**
+**📋 Explicación del Manejo de Errores (Post-Refactorización):**
 
 1. **Detección temprana:** Todos los errores se capturan en el momento de la llamada a la API
-2. **Clasificación inteligente:** Los errores se categorizan por tipo para dar respuestas específicas
-3. **Either Pattern:** Se usa el patrón funcional Either para manejar éxito/error de forma elegante
-4. **Propagación limpia:** Los errores viajan através de las capas sin contaminar la lógica de negocio
-5. **Feedback contextual:** Cada tipo de error tiene un mensaje específico para el usuario
+2. **Clasificación inteligente:** Los errores se categorizan por tipo usando AppException específicas
+3. **🔄 Try/Catch Pattern:** Se usa try/catch nativo de Dart para manejar errores de forma más simple
+4. **Propagación limpia:** Las excepciones viajan através de las capas manteniendo el tipo y contexto
+5. **Feedback contextual:** Cada tipo de excepción tiene un mensaje específico para el usuario
 6. **Recuperación automática:** Para errores temporales, se ofrece la opción de reintentar
 7. **Navegación segura:** En errores críticos, se redirige a una página estable
 
----
 
 ## 🧭 Flujo de Navegación con GoRouter
 
@@ -498,4 +497,152 @@ graph TD
 
 ---
 
+## 🔄 Evolución Arquitectónica (Octubre 2025)
+
+### Migración de Either a Excepciones Nativas
+
+#### **📋 Comparación de Flujos: Antes vs Después**
+
+**🔴 ANTES (con Either Pattern):**
+```mermaid
+graph TD
+    A[🌐 API Call] --> B[📦 DataSource]
+    B --> C[🔄 try/catch]
+    C -->|✅ Success| D[📊 Either.right(data)]
+    C -->|❌ Error| E[🚫 Either.left(failure)]
+    
+    D --> F[📦 Repository]
+    E --> F
+    F --> G[🎯 UseCase]
+    G --> H[🔧 BLoC]
+    
+    H --> I[📊 result.fold()]
+    I -->|Left| J[🚨 emit(ErrorState)]
+    I -->|Right| K[✅ emit(SuccessState)]
+    
+    style D fill:#e3f2fd
+    style E fill:#ffcdd2
+    style I fill:#fff3e0
+```
+
+**🟢 DESPUÉS (con Excepciones Nativas):**
+```mermaid
+graph TD
+    A[🌐 API Call] --> B[📦 DataSource] 
+    B --> C[🔄 External Either.fold()]
+    C -->|✅ Success| D[📊 return data]
+    C -->|❌ Error| E[💥 throw AppException]
+    
+    D --> F[📦 Repository]
+    E --> F
+    F --> G[🎯 UseCase] 
+    G --> H[🔧 BLoC]
+    
+    H --> I[🔄 try/catch]
+    I -->|catch| J[🚨 emit(ErrorState)]
+    I -->|success| K[✅ emit(SuccessState)]
+    
+    style D fill:#c8e6c9
+    style E fill:#ffcdd2
+    style I fill:#e8f5e8
+```
+
+#### **⚡ Beneficios del Nuevo Flujo:**
+
+1. **🎯 Simplicidad de código**: Eliminación de `fold()` y manejo más directo
+2. **📚 Familiar para desarrolladores**: `try/catch` es estándar en Dart/Flutter
+3. **🔧 Menos dependencias**: Eliminación de `dartz` del proyecto
+4. **🚀 Performance**: Menos overhead de wrapping en Either
+5. **🏗️ Arquitectura preservada**: Clean Architecture mantenida intacta
+
+#### **🔍 Detalle de la Transformación por Capas:**
+
+**Capa de Datos (DataSource):**
+```dart
+// ANTES
+Future<Either<Failure, List<Product>>> getProducts() async {
+  try {
+    final products = await api.getProducts();
+    return Right(products);
+  } catch (e) {
+    return Left(NetworkFailure());
+  }
+}
+
+// DESPUÉS  
+Future<List<Product>> getProducts() async {
+  final either = await externalPackage.getProducts();
+  return either.fold(
+    (failure) => throw NetworkException(),
+    (products) => products,
+  );
+}
+```
+
+**Capa de Dominio (UseCase):**
+```dart
+// ANTES
+Future<Either<Failure, List<Product>>> call() =>
+    repository.getProducts();
+
+// DESPUÉS
+Future<List<Product>> call() => 
+    repository.getProducts();
+```
+
+**Capa de Presentación (BLoC):**
+```dart
+// ANTES
+final result = await useCase();
+result.fold(
+  (failure) => emit(ProductsError(failure)),
+  (products) => emit(ProductsLoaded(products)),
+);
+
+// DESPUÉS
+try {
+  final products = await useCase();
+  emit(ProductsLoaded(products));
+} catch (e) {
+  final exception = e is AppException ? e : UnknownException();
+  emit(ProductsError(exception));
+}
+```
+
+#### **🎨 Nuevos Diagramas de Arquitectura:**
+
+```mermaid
+graph TD
+    A[📱 UI Layer] --> B[🔧 BLoC Layer]
+    B --> C[🎯 UseCase Layer]
+    C --> D[📦 Repository Layer]
+    D --> E[📊 DataSource Layer]
+    E --> F[🌐 External Package]
+    
+    F -->|Either<Failure,T>| E
+    E -->|fold() + throw| D
+    D -->|Future<T>| C
+    C -->|Future<T>| B
+    B -->|try/catch| A
+    
+    G[🚨 AppException Hierarchy]
+    G --> H[NetworkException]
+    G --> I[TimeoutException]
+    G --> J[ServerException]
+    G --> K[ProductNotFoundException]
+    
+    E -.->|throws| G
+    
+    style A fill:#e3f2fd
+    style B fill:#f3e5f5
+    style C fill:#e8f5e8
+    style D fill:#fff3e0
+    style E fill:#fce4ec
+    style F fill:#e0f2f1
+    style G fill:#ffebee
+```
+
+---
+
 *Documentación actualizada - FASE5 E-commerce App 🛍️*
+*Última actualización: Octubre 2025 - Migración a excepciones nativas*

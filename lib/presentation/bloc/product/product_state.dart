@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:fase5/domain/products/entities/product_entity.dart';
-import '../../../core/errors/domain_failures.dart';
+import '../../../core/exceptions/app_exceptions.dart';
 
 /// Estados para el ProductBloc
 /// 
@@ -59,7 +59,7 @@ class ProductLoaded extends ProductState {
 
 /// Estado de error - falló la carga de productos con error tipado
 class ProductError extends ProductState {
-  final DomainFailure failure;
+  final AppException failure;
   final List<ProductEntity> products; // Productos previos (si los hay)
 
   const ProductError({
@@ -73,11 +73,11 @@ class ProductError extends ProductState {
   /// Mensaje legible para el usuario
   String get userMessage {
     return switch (failure) {
-      NetworkFailure() => 'Problemas de conexión. Verifica tu internet.',
-      TimeoutFailure() => 'La operación tardó demasiado. Intenta de nuevo.',
-      ServerFailure() => 'Error del servidor. Intenta más tarde.',
-      ProductNotFoundFailure() => 'Producto no encontrado.',
-      CategoriesLoadFailure() => 'Error al cargar categorías.',
+      NetworkException() => 'Problemas de conexión. Verifica tu internet.',
+      TimeoutException() => 'La operación tardó demasiado. Intenta de nuevo.',
+      ServerException() => 'Error del servidor. Intenta más tarde.',
+      ProductNotFoundException() => 'Producto no encontrado.',
+      CategoriesLoadException() => 'Error al cargar categorías.',
       _ => 'Error inesperado. ${failure.message}',
     };
   }

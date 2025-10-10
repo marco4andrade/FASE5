@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fase5/domain/products/usecases/products_usecases.dart';
 import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fase5/core/exceptions/app_exceptions.dart';
 import 'product_event.dart';
 import 'product_state.dart';
 
@@ -38,11 +39,16 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
 
     emit(const ProductLoading());
     
-    final result = await _getProducts();
-    result.fold(
-      (failure) => emit(ProductError(failure: failure)),
-      (products) => emit(ProductLoaded(products: products)),
-    );
+    try {
+      final products = await _getProducts();
+      emit(ProductLoaded(products: products));
+    } catch (e) {
+      final exception = e is AppException ? e : UnknownException(
+        message: 'Error inesperado al cargar productos: ${e.toString()}',
+        originalError: e,
+      );
+      emit(ProductError(failure: exception));
+    }
   }
 
   /// Handler para refresh (forzar recarga)
@@ -62,14 +68,19 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       emit(const ProductLoading());
     }
 
-    final result = await _getProducts();
-    result.fold(
-      (failure) => emit(ProductError(
-        failure: failure,
+    try {
+      final products = await _getProducts();
+      emit(ProductLoaded(products: products));
+    } catch (e) {
+      final exception = e is AppException ? e : UnknownException(
+        message: 'Error inesperado al refrescar productos: ${e.toString()}',
+        originalError: e,
+      );
+      emit(ProductError(
+        failure: exception,
         products: currentProducts,
-      )),
-      (products) => emit(ProductLoaded(products: products)),
-    );
+      ));
+    }
   }
 
   /// Handler para obtener producto por ID
@@ -87,31 +98,30 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     }
 
     // Si no tenemos el producto, cargarlo individualmente
-    final result = await _getProductDetail(event.productId);
-    result.fold(
-      (failure) {
-        // No emitir error por un producto individual, mantener estado actual
-        // Opcionalmente podrías mostrar un snackbar o logging aquí
-      },
-      (product) {
-        if (state is ProductLoaded) {
-          final currentState = state as ProductLoaded;
-          final updatedProducts = [...currentState.products];
-          
-          // Reemplazar si existe, agregar si no existe
-          final existingIndex = updatedProducts.indexWhere((p) => p.id == product.id);
-          if (existingIndex >= 0) {
-            updatedProducts[existingIndex] = product;
-          } else {
-            updatedProducts.add(product);
-          }
-          
-          emit(currentState.copyWith(products: updatedProducts));
+    try {
+      final product = await _getProductDetail(event.productId);
+      
+      if (state is ProductLoaded) {
+        final currentState = state as ProductLoaded;
+        final updatedProducts = [...currentState.products];
+        
+        // Reemplazar si existe, agregar si no existe
+        final existingIndex = updatedProducts.indexWhere((p) => p.id == product.id);
+        if (existingIndex >= 0) {
+          updatedProducts[existingIndex] = product;
         } else {
-          // Si no tenemos productos cargados, cargar la lista completa
-          add(const ProductLoadRequested());
+          updatedProducts.add(product);
         }
-      },
-    );
+        
+        emit(currentState.copyWith(products: updatedProducts));
+      } else {
+        // Si no tenemos productos cargados, cargar la lista completa
+        add(const ProductLoadRequested());
+      }
+    } catch (e) {
+      // No emitir error por un producto individual, mantener estado actual
+      // Opcionalmente podrías mostrar un snackbar o logging aquí
+      print('Error al cargar producto ${event.productId}: $e');
+    }
   }
 }

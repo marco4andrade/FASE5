@@ -1,7 +1,6 @@
 import '../../../domain/products/entities/product_entity.dart';
 import '../../../domain/products/repositories/product_repository.dart';
-import 'package:dartz/dartz.dart';
-import '../../../core/errors/domain_failures.dart';
+import '../../../core/exceptions/app_exceptions.dart';
 import '../datasources/product_local_mock_source.dart';
 import '../mappers/product_mapper.dart';
 
@@ -10,53 +9,56 @@ class ProductRepositoryImpl implements ProductRepository {
   const ProductRepositoryImpl({required this.local});
 
   @override
-  Future<Either<DomainFailure, ProductEntity>> getProduct(int id) async {
+  Future<ProductEntity> getProduct(int id) async {
     try {
       final model = await local.getProduct(id);
       if (model == null) {
-        return Left(ProductNotFoundFailure(productId: id.toString()));
+        throw ProductNotFoundException(productId: id.toString());
       }
       final entity = ProductMapper.fromModel(model);
-      return Right(entity);
+      return entity;
     } catch (e) {
-      return Left(_mapException(e));
+      if (e is AppException) rethrow;
+      throw _mapException(e);
     }
   }
 
   @override
-  Future<Either<DomainFailure, List<ProductEntity>>> getProducts() async {
+  Future<List<ProductEntity>> getProducts() async {
     try {
       final models = await local.getProducts();
       final entities = models.map(ProductMapper.fromModel).toList();
-      return Right(entities);
+      return entities;
     } catch (e) {
-      return Left(_mapException(e));
+      if (e is AppException) rethrow;
+      throw _mapException(e);
     }
   }
 
   @override
-  Future<Either<DomainFailure, List<String>>> getCategories() async {
+  Future<List<String>> getCategories() async {
     try {
       final categories = await local.getCategories();
-      return Right(categories);
+      return categories;
     } catch (e) {
-      return Left(CategoriesLoadFailure(
+      if (e is AppException) rethrow;
+      throw CategoriesLoadException(
         message: 'Error al cargar categorías: ${e.toString()}',
-      ));
+      );
     }
   }
 
   /// Mapea excepciones a errores tipados del dominio
-  DomainFailure _mapException(Object e) {
+  AppException _mapException(Object e) {
     // Aquí podríamos mapear diferentes tipos de excepciones
-    // a diferentes tipos de DomainFailure
+    // a diferentes tipos de AppException
     if (e.toString().contains('timeout')) {
-      return const TimeoutFailure();
+      return const TimeoutException();
     }
     if (e.toString().contains('network')) {
-      return const NetworkFailure();
+      return const NetworkException();
     }
-    return UnknownFailure(
+    return UnknownException(
       message: 'Error inesperado: ${e.toString()}',
       originalError: e,
     );

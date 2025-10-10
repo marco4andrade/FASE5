@@ -1,7 +1,5 @@
 import '../entities/product_entity.dart';
 import '../repositories/product_repository.dart';
-import 'package:dartz/dartz.dart';
-import '../../../core/errors/domain_failures.dart';
 
 /// Use cases for product management operations
 /// 
@@ -12,7 +10,7 @@ class GetProducts {
   const GetProducts(this.repository);
   
   /// Retrieves all available products
-  Future<Either<DomainFailure, List<ProductEntity>>> call() => repository.getProducts();
+  Future<List<ProductEntity>> call() => repository.getProducts();
 }
 
 class GetProductDetail {
@@ -20,7 +18,7 @@ class GetProductDetail {
   const GetProductDetail(this.repository);
   
   /// Retrieves detailed information for a specific product
-  Future<Either<DomainFailure, ProductEntity>> call(int id) => repository.getProduct(id);
+  Future<ProductEntity> call(int id) => repository.getProduct(id);
 }
 
 class GetCategories {
@@ -28,5 +26,5 @@ class GetCategories {
   const GetCategories(this.repository);
 
   /// Retrieves all available product categories
-  Future<Either<DomainFailure, List<String>>> call() => repository.getCategories();
+  Future<List<String>> call() => repository.getCategories();
 }

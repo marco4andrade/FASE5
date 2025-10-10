@@ -32,26 +32,23 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
       error = null;
     });
     
-    final result = await context.read<GetProductDetail>()(widget.id);
-    result.fold(
-      (failure) {
-        if (mounted) {
-          setState(() => error = _getErrorMessage(failure));
-        }
-      },
-      (productEntity) {
-        if (mounted) {
-          setState(() => product = productEntity);
-        }
-      },
-    );
+    try {
+      final productEntity = await context.read<GetProductDetail>()(widget.id);
+      if (mounted) {
+        setState(() => product = productEntity);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => error = _getErrorMessage(e));
+      }
+    }
     
     if (mounted) setState(() => loading = false);
   }
 
-  String _getErrorMessage(failure) {
+  String _getErrorMessage(dynamic error) {
     // Aquí podrías mapear diferentes tipos de errores a mensajes específicos
-    return 'Error cargando producto: ${failure.message}';
+    return 'Error cargando producto: ${error.toString()}';
   }
 
   @override
