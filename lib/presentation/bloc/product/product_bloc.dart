@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fase5/domain/products/usecases/products_usecases.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import 'package:fase5/core/exceptions/app_exceptions.dart';
 import 'product_event.dart';
 import 'product_state.dart';
@@ -10,14 +10,12 @@ import 'product_state.dart';
 /// Maneja la lógica de negocio de productos siguiendo el patrón BLoC.
 /// Responsabilidades: cargar productos, refresh, obtener por ID.
 class ProductBloc extends Bloc<ProductEvent, ProductState> {
-  final GetProducts _getProducts;
-  final GetProductDetail _getProductDetail;
+  final ProductUsecases _productUsecases;
 
-  ProductBloc({
-    required GetProducts getProducts,
-    required GetProductDetail getProductDetail,
-  })  : _getProducts = getProducts,
-        _getProductDetail = getProductDetail,
+  ProductBloc()
+      : _productUsecases = ProductUsecases(
+          repository: ProductRepositoryImpl(),
+        ),
         super(const ProductInitial()) {
     
     // Registrar handlers para cada evento
@@ -40,7 +38,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     emit(const ProductLoading());
     
     try {
-      final products = await _getProducts();
+      final products = await _productUsecases.getProducts();
       emit(ProductLoaded(products: products));
     } catch (e) {
       final exception = e is AppException ? e : UnknownException(
@@ -60,7 +58,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     final currentProducts = switch (state) {
       ProductLoaded(products: final products) => products,
       ProductError(products: final products) => products,
-      _ => <ProductEntity>[],
+      _ => <ProductModel>[],
     };
 
     // Mostrar loading solo si no hay productos previos
@@ -69,7 +67,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     }
 
     try {
-      final products = await _getProducts();
+      final products = await _productUsecases.getProducts();
       emit(ProductLoaded(products: products));
     } catch (e) {
       final exception = e is AppException ? e : UnknownException(
@@ -99,7 +97,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
 
     // Si no tenemos el producto, cargarlo individualmente
     try {
-      final product = await _getProductDetail(event.productId);
+      final product = await _productUsecases.getProductDetail(event.productId);
       
       if (state is ProductLoaded) {
         final currentState = state as ProductLoaded;

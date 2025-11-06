@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:fase4_system_design/fase4_system_design.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import 'order_item_row.dart';
 
 /// Widget para mostrar la lista de items del pedido
 class OrderItemsList extends StatelessWidget {
-  final List<({ProductEntity product, int quantity, double subtotal})> lines;
+  final List<({ProductModel product, int quantity, double subtotal})> lines;
 
   const OrderItemsList({super.key, required this.lines});
 

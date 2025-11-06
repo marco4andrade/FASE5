@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fase4_system_design/fase4_system_design.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import 'package:fase5/presentation/bloc/product/product_bloc.dart';
 import 'package:fase5/presentation/bloc/product/product_event.dart';
 import 'package:fase5/presentation/bloc/product/product_state.dart';
@@ -34,7 +34,7 @@ class _SearchPageState extends State<SearchPage> {
     });
   }
 
-  List<ProductEntity> _filter(List<ProductEntity> products) {
+  List<ProductModel> _filter(List<ProductModel> products) {
     if (q.trim().isEmpty) return products;
     final lower = q.toLowerCase();
     return products
@@ -69,7 +69,7 @@ class _SearchPageState extends State<SearchPage> {
         final products = switch (state) {
           ProductLoaded(products: final products) => products,
           ProductError(products: final products) => products,
-          _ => <ProductEntity>[],
+          _ => <ProductModel>[],
         };
         
         final filtered = _filter(products);

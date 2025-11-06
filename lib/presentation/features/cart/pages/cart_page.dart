@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fase4_system_design/fase4_system_design.dart';
 import 'package:fase5/domain/products/usecases/products_usecases.dart';
-import 'package:fase5/domain/cart/entities/cart_item_entity.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import 'package:fase5/presentation/bloc/cart/cart_bloc.dart';
 import 'package:fase5/presentation/bloc/cart/cart_state.dart';
 import 'package:fase5/presentation/bloc/cart/cart_event.dart';
@@ -17,13 +16,15 @@ class CartPage extends StatefulWidget {
 }
 
 class _CartPageState extends State<CartPage> {
-  List<ProductEntity> products = [];
+  List<ProductModel> products = [];
   bool loading = false;
   String? error;
+  late final ProductUsecases _productUsecases;
 
   @override
   void initState() {
     super.initState();
+    _productUsecases = ProductUsecases();
     _primeProducts(); // Esto ahora carga productos Y el carrito
   }
 
@@ -34,7 +35,7 @@ class _CartPageState extends State<CartPage> {
     });
     
     try {
-      final productList = await context.read<GetProducts>()();
+      final productList = await _productUsecases.getProducts();
       if (mounted) {
         setState(() => products = productList);
         // Solo cargar el carrito después de que los productos estén listos
@@ -49,17 +50,16 @@ class _CartPageState extends State<CartPage> {
     if (mounted) setState(() => loading = false);
   }
 
-  ProductEntity _find(int id) => products.firstWhere(
+  ProductModel _find(int id) => products.firstWhere(
     (p) => p.id == id,
-    orElse: () => const ProductEntity(
+    orElse: () => ProductModel(
       id: -1,
       title: 'Desconocido',
       price: 0,
       description: '',
       category: '',
       imageUrl: '',
-      rating: 0,
-      ratingCount: 0,
+      rating: RatingModel(rate: 0, count: 0),
     ),
   );
 
@@ -70,9 +70,8 @@ class _CartPageState extends State<CartPage> {
         final items = switch (cartState) {
           CartLoaded(items: final items) => items,
           CartLoading(items: final items) => items,
-          CartError(items: final items) => items,
-          CartInitial() => <CartItemEntity>[],
-          _ => <CartItemEntity>[],
+          CartInitial() => <CartProductModel>[],
+          _ => <CartProductModel>[],
         };
 
         // Transformar items del carrito en datos necesarios para el UI
@@ -89,8 +88,8 @@ class _CartPageState extends State<CartPage> {
           (sum, line) => sum + line.quantity,
         );
 
-        final cartError = cartState is CartError ? cartState.message : null;
-        final displayError = cartError ?? error;
+        // Como el carrito es local, no necesitamos manejar errores de API
+        final displayError = error;
 
         return Scaffold(
           appBar: AppBar(

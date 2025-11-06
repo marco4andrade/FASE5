@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import 'package:fase5/presentation/bloc/product/product_bloc.dart';
 import 'package:fase5/presentation/bloc/product/product_event.dart';
 import 'category_filter_widget.dart';
@@ -11,8 +11,8 @@ import 'products_grid_responsive.dart';
 /// Responsabilidad única: Organizar filtros, manejo de errores
 /// y grid de productos en el layout principal.
 class ProductsListBody extends StatelessWidget {
-  final List<ProductEntity> filteredProducts;
-  final List<ProductEntity> allProducts;
+  final List<ProductModel> filteredProducts;
+  final List<ProductModel> allProducts;
   final String? categoryFilter;
   final ValueChanged<String?> onCategoryChanged;
   final String? errorMessage;

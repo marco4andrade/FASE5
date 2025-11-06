@@ -2,12 +2,12 @@ import 'package:fase5/presentation/features/home/widgets/skeletons/home_desktop_
 import 'package:flutter/material.dart';
 import 'package:fase4_system_design/fase4_system_design.dart';
 import 'package:fase5/presentation/widgets/app_navigation_drawer.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import '../widgets/promo_banner_widget.dart';
 import '../widgets/products_grid_widget.dart';
 import '../widgets/promo_cards_widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../bloc/categories/categories_cubit.dart';
+import '../../../bloc/categories/categories_bloc.dart';
 import '../../../bloc/categories/categories_state.dart';
 
 /// Layout desktop para la home page
@@ -15,7 +15,7 @@ import '../../../bloc/categories/categories_state.dart';
 /// Responsabilidad única: Organizar elementos de la home
 /// optimizados para pantallas desktop con sidebar y contenido principal.
 class HomeDesktopLayout extends StatelessWidget {
-  final List<ProductEntity> products;
+  final List<ProductModel> products;
   final Future<void> Function()? onRefresh;
 
   const HomeDesktopLayout({
@@ -40,7 +40,7 @@ class HomeDesktopLayout extends StatelessWidget {
                 children: [
                   const Pragma4Text('Categorías', variant: Pragma4TextType.headlineSmall),
                   const SizedBox(height: 12),
-                  BlocBuilder<CategoriesCubit, CategoriesState>(
+                  BlocBuilder<CategoriesBloc, CategoriesState>(
                     builder: (context, state) {
                       if (state is CategoriesLoading || state is CategoriesInitial) {
                         return Wrap(

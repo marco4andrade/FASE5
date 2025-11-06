@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart' as fs;
 import 'package:fase4_system_design/fase4_system_design.dart';
 
@@ -22,6 +21,7 @@ class _RegisterDialogState extends State<RegisterDialog> {
   final _usernameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
+  final _userRepository = fs.UserRepositoryImpl();
   bool _submitting = false;
 
   @override
@@ -36,13 +36,12 @@ class _RegisterDialogState extends State<RegisterDialog> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _submitting = true);
     try {
-      final repo = context.read<fs.UserRepositoryImpl>();
       final input = fs.CreateUserInput.minimal(
         email: _emailCtrl.text.trim(),
         username: _usernameCtrl.text.trim(),
         password: _passwordCtrl.text,
       );
-      final user = await repo.createUser(input);
+      final user = await _userRepository.createUser(input);
       if (mounted) Navigator.of(context).pop(user);
     } catch (e) {
       if (!mounted) return;

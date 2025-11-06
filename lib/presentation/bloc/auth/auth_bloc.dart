@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../domain/auth/services/auth_service.dart';
+import '../../../domain/auth/usecases/auth_usecases.dart';
 import '../../../core/exceptions/app_exceptions.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  final AuthService authService;
-  AuthBloc({required this.authService}) : super(const AuthUnknown()) {
+  final AuthUsecases authUsecases;
+  AuthBloc() : authUsecases = AuthUsecases(), super(const AuthUnknown()) {
     on<AuthAppStarted>(_onStarted);
     on<AuthLoginRequested>(_onLogin);
     on<AuthLogoutRequested>(_onLogout);
@@ -16,7 +16,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const AuthLoading());
     
     try {
-      final token = await authService.getToken();
+      final token = await authUsecases.getToken();
       if (token != null) {
         emit(AuthAuthenticated(token));
       } else {
@@ -32,7 +32,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const AuthLoading());
     
     try {
-      final token = await authService.login(
+      final token = await authUsecases.login(
         username: event.username,
         password: event.password,
         rememberMe: event.rememberMe,
@@ -48,7 +48,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const AuthLoading());
     
     try {
-      await authService.logout();
+      await authUsecases.logout();
       emit(const AuthUnauthenticated());
     } catch (e) {
       // Incluso si logout falla, considerar usuario desconectado

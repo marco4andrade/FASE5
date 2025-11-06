@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import 'package:fase5/presentation/bloc/product/product_bloc.dart';
 import 'package:fase5/presentation/bloc/product/product_event.dart';
 import 'package:fase5/core/widgets/async_state_view.dart';
@@ -12,7 +12,7 @@ import 'responsive_layout_data.dart';
 /// Responsabilidad única: Crear el GridView con los productos usando
 /// la configuración de layout proporcionada.
 class ProductsGrid extends StatelessWidget {
-  final List<ProductEntity> products;
+  final List<ProductModel> products;
   final bool isLoading;
   final String? errorMessage;
   final ResponsiveLayoutData layoutData;

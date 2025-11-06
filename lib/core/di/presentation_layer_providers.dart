@@ -4,48 +4,32 @@ import '../../presentation/bloc/product/product_bloc.dart';
 import '../../presentation/bloc/product/product_event.dart';
 import '../../presentation/bloc/auth/auth_bloc.dart';
 import '../../presentation/bloc/cart/cart_bloc.dart';
-import '../../domain/products/usecases/products_usecases.dart';
-import '../../domain/cart/usecases/cart_usecases.dart';
-import '../../domain/cart/usecases/get_cart_snapshot.dart';
 import '../../presentation/bloc/cart/cart_event.dart';
-import '../../domain/auth/services/auth_service.dart';
-import '../../presentation/bloc/categories/categories_cubit.dart';
+import '../../presentation/bloc/categories/categories_bloc.dart';
+import '../../presentation/bloc/categories/categories_event.dart';
 
-/// Configuración específica de la capa de presentación
+/// Configuración simplificada de la capa de presentación
 /// 
-/// Responsabilidad única: Configurar BLoCs y state management
+/// Responsabilidad única: Configurar BLoCs con dependencias internas
 class PresentationLayerProviders {
   
   static List<SingleChildWidget> get providers => [
-    // Auth BLoC - Estado de autenticación unificado
+    // Auth BLoC - Estado de autenticación con dependencias internas
     BlocProvider<AuthBloc>(
-      create: (context) => AuthBloc(
-        authService: context.read<AuthService>(),
-      ),
+      create: (context) => AuthBloc(),
     ),
-    // Categories Cubit - categorías reales
-    BlocProvider<CategoriesCubit>(
-      create: (context) => CategoriesCubit(
-        getCategories: context.read<GetCategories>(),
-      )..load(),
+    // Categories Bloc - categorías con dependencias internas
+    BlocProvider<CategoriesBloc>(
+      create: (context) => CategoriesBloc()..add(const CategoriesLoadRequested()),
     ),
-    // Product BLoC - Gestión de estado de productos
+    // Product BLoC - Gestión de estado de productos con dependencias internas
     BlocProvider<ProductBloc>(
-      create: (context) => ProductBloc(
-        getProducts: context.read<GetProducts>(),
-        getProductDetail: context.read<GetProductDetail>(),
-      )..add(const ProductLoadRequested()),
+      create: (context) => ProductBloc()..add(const ProductLoadRequested()),
     ),
     
-    // Cart BLoC - Gestión de estado del carrito
+    // Cart BLoC - Gestión del carrito con dependencias internas
     BlocProvider<CartBloc>(
-      create: (context) => CartBloc(
-        watchCartItems: context.read<WatchCartItems>(),
-        addToCart: context.read<AddToCart>(),
-        changeCartQuantity: context.read<ChangeCartQuantity>(),
-        clearCart: context.read<ClearCart>(),
-        getCartSnapshot: context.read<GetCartSnapshot>(),
-      )..add(const CartLoadRequested()),
+      create: (context) => CartBloc()..add(const CartLoadRequested()),
     ),
   ];
 }

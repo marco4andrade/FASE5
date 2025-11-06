@@ -15,6 +15,57 @@ abstract class AppException implements Exception {
   
   @override
   String toString() => 'AppException(message: $message, code: $code)';
+  
+  /// Mapea cualquier excepción a AppException
+  /// Útil para manejar errores de APIs externas o errores inesperados
+  static AppException mapException(Object error, {String? context}) {
+    if (error is AppException) {
+      return error;
+    }
+    
+    // Mapeo específico para errores comunes
+    final errorMessage = error.toString().toLowerCase();
+    
+    if (errorMessage.contains('network') || errorMessage.contains('connection')) {
+      return NetworkException(
+        message: context != null ? '$context: Error de conexión' : 'Error de conexión',
+      );
+    }
+    
+    if (errorMessage.contains('timeout') || errorMessage.contains('time out')) {
+      return TimeoutException(
+        message: context != null ? '$context: Tiempo de espera agotado' : 'Tiempo de espera agotado',
+      );
+    }
+    
+    if (errorMessage.contains('unauthorized') || errorMessage.contains('401')) {
+      return const UnauthorizedException();
+    }
+    
+    if (errorMessage.contains('forbidden') || errorMessage.contains('403')) {
+      return const ForbiddenException();
+    }
+    
+    if (errorMessage.contains('not found') || errorMessage.contains('404')) {
+      return NotFoundException(
+        message: context != null ? '$context: Recurso no encontrado' : 'Recurso no encontrado',
+      );
+    }
+    
+    if (errorMessage.contains('server') || errorMessage.contains('500')) {
+      return ServerException(
+        message: context != null ? '$context: Error del servidor' : 'Error del servidor',
+      );
+    }
+    
+    // Para errores no reconocidos, usar UnknownException
+    return UnknownException(
+      message: context != null 
+        ? '$context: Error inesperado - ${error.toString()}' 
+        : 'Error inesperado: ${error.toString()}',
+      originalError: error,
+    );
+  }
 }
 
 /// Errores relacionados con conectividad y red

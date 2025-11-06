@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fase5/presentation/bloc/product/product_bloc.dart';
 import 'package:fase5/presentation/bloc/product/product_event.dart';
 import 'package:fase5/presentation/bloc/product/product_state.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import 'package:fase5/core/widgets/async_state_view.dart';
 import 'package:fase5/core/responsive/responsive_layout.dart';
 import '../widgets/home_mobile_layout.dart';
@@ -38,7 +38,7 @@ class _HomePageState extends State<HomePage> {
         final products = switch (state) {
           ProductLoaded(products: final products) => products,
           ProductError(products: final products) => products,
-          _ => <ProductEntity>[],
+          _ => <ProductModel>[],
         };
         final isEmpty = !isLoading && error == null && products.isEmpty;
 

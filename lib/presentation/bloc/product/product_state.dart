@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import '../../../core/exceptions/app_exceptions.dart';
 
 /// Estados para el ProductBloc
@@ -25,7 +25,7 @@ class ProductLoading extends ProductState {
 
 /// Estado de éxito - productos cargados correctamente
 class ProductLoaded extends ProductState {
-  final List<ProductEntity> products;
+  final List<ProductModel> products;
   final bool hasLoaded;
 
   const ProductLoaded({
@@ -37,7 +37,7 @@ class ProductLoaded extends ProductState {
   List<Object?> get props => [products, hasLoaded];
 
   /// Método para obtener un producto por ID
-  ProductEntity? getProductById(int id) {
+  ProductModel? getProductById(int id) {
     try {
       return products.firstWhere((product) => product.id == id);
     } catch (_) {
@@ -47,7 +47,7 @@ class ProductLoaded extends ProductState {
 
   /// Método para crear una copia con nuevos productos
   ProductLoaded copyWith({
-    List<ProductEntity>? products,
+    List<ProductModel>? products,
     bool? hasLoaded,
   }) {
     return ProductLoaded(
@@ -60,7 +60,7 @@ class ProductLoaded extends ProductState {
 /// Estado de error - falló la carga de productos con error tipado
 class ProductError extends ProductState {
   final AppException failure;
-  final List<ProductEntity> products; // Productos previos (si los hay)
+  final List<ProductModel> products; // Productos previos (si los hay)
 
   const ProductError({
     required this.failure,

@@ -3,7 +3,10 @@ import 'package:fase4_system_design/fase4_system_design.dart';
 
 /// Diálogo para mostrar el éxito de la compra
 class SuccessDialog extends StatelessWidget {
-  const SuccessDialog({super.key});
+  final VoidCallback? onClosed;
+  final VoidCallback? onContinueShopping;
+  
+  const SuccessDialog({super.key, this.onClosed, this.onContinueShopping});
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +30,13 @@ class SuccessDialog extends StatelessWidget {
             const Pragma4Text('Recibirás un correo de confirmación.'),
             const SizedBox(height: 24),
             Pragma4Button(
-              text: 'Cerrar',
+              text: 'Continuar comprando',
               variant: Pragma4ComponentVariant.primary,
-              onPressed: () => Navigator.pop(context),
+              onPressed: () {
+                Navigator.pop(context);
+                onClosed?.call();
+                onContinueShopping?.call();
+              },
             ),
           ],
         ),

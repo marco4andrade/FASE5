@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fase4_system_design/fase4_system_design.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import 'summary/summary_row.dart';
 import 'dialogs/checkout_dialog.dart';
 import 'dialogs/clear_cart_dialog.dart';
@@ -12,7 +12,7 @@ import 'dialogs/clear_cart_dialog.dart';
 class CartSummaryCard extends StatelessWidget {
   final double total;
   final int itemsCount;
-  final List<({ProductEntity product, int quantity, double subtotal})> lines;
+  final List<({ProductModel product, int quantity, double subtotal})> lines;
 
   const CartSummaryCard({
     super.key,
@@ -78,7 +78,7 @@ class CartSummaryCard extends StatelessWidget {
     showDialog(
       context: context,
       barrierDismissible: true,
-      builder: (ctx) => CheckoutDialog(
+      builder: (context) => CheckoutDialog(
         lines: lines,
         subtotal: total,
         tax: tax,

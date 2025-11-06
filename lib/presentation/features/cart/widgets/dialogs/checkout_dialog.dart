@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:fase4_system_design/fase4_system_design.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import '../summary/summary_row.dart';
 import '../summary/order_items_list.dart';
 import '../summary/checkout_actions.dart';
 
 /// Diálogo para mostrar la confirmación del checkout
 class CheckoutDialog extends StatelessWidget {
-  final List<({ProductEntity product, int quantity, double subtotal})> lines;
+  final List<({ProductModel product, int quantity, double subtotal})> lines;
   final double subtotal;
   final double tax;
   final double grandTotal;

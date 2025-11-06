@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 
 /// Widget específico para filtros de categoría
 /// 
 /// Responsabilidad única: Mostrar chips de filtrado por categoría
 /// con selección múltiple y estado visual claro.
 class CategoryFilterWidget extends StatelessWidget {
-  final List<ProductEntity> products;
+  final List<ProductModel> products;
   final String? selectedCategory;
   final ValueChanged<String?> onCategoryChanged;
 

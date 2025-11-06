@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fase4_system_design/fase4_system_design.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
-import 'package:fase5/domain/cart/entities/cart_item_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import 'cart_layouts.dart';
 
 /// Widget específico para el cuerpo de la página del carrito
@@ -11,8 +10,8 @@ import 'cart_layouts.dart';
 class CartBodyWidget extends StatelessWidget {
   final bool loading;
   final String? error;
-  final List<CartItemEntity> items;
-  final List<({ProductEntity product, int quantity, double subtotal})> cartLines;
+  final List<CartProductModel> items;
+  final List<({ProductModel product, int quantity, double subtotal})> cartLines;
   final double total;
   final int itemsCount;
   final VoidCallback onRetry;

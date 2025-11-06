@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fase4_system_design/fase4_system_design.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import 'package:fase5/presentation/bloc/cart/cart_bloc.dart';
 import 'package:fase5/presentation/bloc/cart/cart_event.dart';
 
@@ -10,7 +10,7 @@ import 'package:fase5/presentation/bloc/cart/cart_event.dart';
 /// Responsabilidad única: Renderizar un producto en el carrito
 /// con sus controles de cantidad y cálculo de subtotal.
 class CartItemCard extends StatelessWidget {
-  final ProductEntity product;
+  final ProductModel product;
   final int quantity;
   final double subtotal;
 

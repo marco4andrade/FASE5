@@ -6,7 +6,7 @@ import 'package:fase5/core/routing/route_paths.dart';
 import 'package:fase5/presentation/bloc/product/product_bloc.dart';
 import 'package:fase5/presentation/bloc/product/product_event.dart';
 import 'package:fase5/presentation/bloc/product/product_state.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import 'package:fase5/presentation/widgets/app_navigation_drawer.dart';
 import '../widgets/products_list_body.dart';
 
@@ -38,7 +38,7 @@ class _ProductsListPageState extends State<ProductsListPage> {
         final allProducts = switch (state) {
           ProductLoaded(products: final products) => products,
           ProductError(products: final products) => products,
-          _ => <ProductEntity>[],
+          _ => <ProductModel>[],
         };
         
         // Filtrar productos por categoría

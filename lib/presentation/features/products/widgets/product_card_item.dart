@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:fase4_system_design/fase4_system_design.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fase5/core/routing/route_paths.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 
 /// Widget específico para mostrar un producto individual
 /// 
 /// Responsabilidad única: Renderizar la información de un producto
 /// en formato card con imagen, rating, precio y navegación.
 class ProductCardItem extends StatelessWidget {
-  final ProductEntity product;
+  final ProductModel product;
   final double imageHeight;
 
   const ProductCardItem({
@@ -31,7 +31,7 @@ class ProductCardItem extends StatelessWidget {
         children: [
           const SizedBox(height: 8),
           Pragma4Badge(
-            text: '⭐ ${product.rating.toStringAsFixed(1)} (${product.ratingCount})',
+            text: '⭐ ${product.rating.rate.toStringAsFixed(1)} (${product.rating.count})',
           ),
           const SizedBox(height: 8),
           Pragma4Text('Precio: \$${product.price.toStringAsFixed(2)}'),

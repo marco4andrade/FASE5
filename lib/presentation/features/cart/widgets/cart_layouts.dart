@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import 'cart_item_card.dart';
 import 'cart_summary_card.dart';
 
@@ -11,7 +11,7 @@ class CartLayouts {
   /// Layout para pantallas anchas (>900px)
   /// Muestra lista de items a la izquierda y resumen a la derecha
   static Widget wide({
-    required List<({ProductEntity product, int quantity, double subtotal})> items,
+    required List<({ProductModel product, int quantity, double subtotal})> items,
     required double total,
     required int itemsCount,
   }) {
@@ -55,7 +55,7 @@ class CartLayouts {
   /// Layout para pantallas angostas (≤900px)
   /// Muestra lista arriba y resumen abajo
   static Widget narrow({
-    required List<({ProductEntity product, int quantity, double subtotal})> items,
+    required List<({ProductModel product, int quantity, double subtotal})> items,
     required double total,
     required int itemsCount,
   }) {

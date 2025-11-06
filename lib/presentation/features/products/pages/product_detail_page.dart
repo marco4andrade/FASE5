@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fase4_system_design/fase4_system_design.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fase5/domain/products/usecases/products_usecases.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 import 'package:fase5/presentation/bloc/cart/cart_bloc.dart';
 import 'package:fase5/presentation/bloc/cart/cart_event.dart';
 import 'package:fase5/core/widgets/async_state_view.dart';
@@ -16,13 +16,15 @@ class ProductDetailPage extends StatefulWidget {
 }
 
 class _ProductDetailPageState extends State<ProductDetailPage> {
-  ProductEntity? product;
+  ProductModel? product;
   bool loading = false;
   String? error;
+  late final ProductUsecases _productUsecases;
 
   @override
   void initState() {
     super.initState();
+    _productUsecases = ProductUsecases();
     _load();
   }
 
@@ -33,7 +35,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     });
     
     try {
-      final productEntity = await context.read<GetProductDetail>()(widget.id);
+      final productEntity = await _productUsecases.getProductDetail(widget.id);
       if (mounted) {
         setState(() => product = productEntity);
       }
@@ -74,7 +76,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 8),
-                  Pragma4Badge(text: '⭐ ${p.rating.toStringAsFixed(1)} (${p.ratingCount})'),
+                  Pragma4Badge(text: '⭐ ${p.rating.rate.toStringAsFixed(1)} (${p.rating.count})'),
                   const SizedBox(height: 8),
                   Pragma4Text('Precio: ${p.price.toStringAsFixed(2)}'),
                 ],
@@ -94,7 +96,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   children: [
                     Pragma4Badge(text: 'Precio ${p.price.toStringAsFixed(2)}'),
                     Pragma4Badge(text: p.category),
-                    Pragma4Badge(text: '⭐ ${p.rating} (${p.ratingCount})'),
+                    Pragma4Badge(text: '⭐ ${p.rating.rate} (${p.rating.count})'),
                   ],
                 ),
                 const SizedBox(height: 32),

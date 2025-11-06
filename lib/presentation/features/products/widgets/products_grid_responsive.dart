@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'responsive_layout_data.dart';
 import 'products_grid.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 
 /// Widget específico para grid responsivo de productos
 /// 
 /// Responsabilidad única: Coordinar el cálculo de layout responsivo
 /// y delegar la renderización al widget ProductsGrid.
 class ProductsGridResponsive extends StatelessWidget {
-  final List<ProductEntity> products;
+  final List<ProductModel> products;
   final bool isLoading;
   final String? errorMessage;
 

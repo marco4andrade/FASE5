@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:fase4_system_design/fase4_system_design.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fase5/core/routing/route_paths.dart';
-import 'package:fase5/domain/products/entities/product_entity.dart';
+import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart';
 
 /// Widget específico para grid de productos
 /// 
 /// Responsabilidad única: Mostrar productos en grid responsivo
 /// con navegación al detalle del producto.
 class ProductsGridWidget extends StatelessWidget {
-  final List<ProductEntity> products;
+  final List<ProductModel> products;
   final int crossAxisCount;
   final int maxItems;
   final double childAspectRatio;
