@@ -8,12 +8,10 @@ import 'package:fase5/presentation/features/cart/pages/cart_page.dart';
 import 'package:fase5/presentation/features/products/pages/products_list_page.dart';
 import 'package:fase5/presentation/features/products/pages/product_detail_page.dart';
 
-import 'package:fase4_system_design/fase4_system_design.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../presentation/bloc/auth/auth_bloc.dart';
 import '../../presentation/bloc/auth/auth_state.dart';
-import '../../presentation/bloc/auth/auth_event.dart';
-import '../../presentation/features/auth/widgets/register_dialog.dart';
+import '../../presentation/features/auth/pages/login_page.dart';
 
 /// GoRouter central configurado para la maqueta.
 GoRouter createRouter({Listenable? refreshListenable}) => GoRouter(
@@ -29,57 +27,7 @@ GoRouter createRouter({Listenable? refreshListenable}) => GoRouter(
   routes: [
     GoRoute(
       path: RoutePaths.login,
-      builder: (context, st) => BlocListener<AuthBloc, AuthState>(
-        listener: (context, state) {
-          if (state is AuthUnauthenticated && state.error != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Error de login: ${state.error}')),
-            );
-          }
-        },
-        child: LoginPage(
-          title: 'Iniciar Sesión',
-          subtitle: 'Bienvenido de vuelta',
-          logoWidget: const FlutterLogo(size: 72),
-          onLogin: (email, password, rememberMe) {
-            final username = email.trim();
-            context.read<AuthBloc>().add(
-              AuthLoginRequested(
-                username: username,
-                password: password,
-                rememberMe: rememberMe,
-              ),
-            );
-          },
-          onForgotPassword: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Funcionalidad recuperar contraseña (pendiente)'),
-              ),
-            );
-          },
-          onSignUp: () async {
-            final user = await RegisterDialog.show(context);
-            if (user != null && context.mounted) {
-              showDialog(
-                context: context,
-                builder: (_) => AlertDialog(
-                  title: const Text('Registro exitoso'),
-                  content: Text(
-                    'El usuario ${user.username} fue creado correctamente.',
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('OK'),
-                    ),
-                  ],
-                ),
-              );
-            }
-          },
-        ),
-      ),
+      builder: (context, st) => const AuthLoginPage(),
     ),
     GoRoute(path: RoutePaths.home, builder: (context, st) => const HomePage()),
     GoRoute(path: RoutePaths.search, builder: (context, st) => const SearchPage()),

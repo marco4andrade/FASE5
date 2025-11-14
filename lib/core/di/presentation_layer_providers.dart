@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../presentation/bloc/product/product_bloc.dart';
 import '../../presentation/bloc/product/product_event.dart';
 import '../../presentation/bloc/auth/auth_bloc.dart';
+import '../../presentation/bloc/auth/auth_event.dart';
 import '../../presentation/bloc/cart/cart_bloc.dart';
 import '../../presentation/bloc/cart/cart_event.dart';
 import '../../presentation/bloc/categories/categories_bloc.dart';
@@ -16,7 +17,7 @@ class PresentationLayerProviders {
   static List<SingleChildWidget> get providers => [
     // Auth BLoC - Estado de autenticación con dependencias internas
     BlocProvider<AuthBloc>(
-      create: (context) => AuthBloc(),
+      create: (context) => AuthBloc()..add(const AuthAppStarted()),
     ),
     // Categories Bloc - categorías con dependencias internas
     BlocProvider<CategoriesBloc>(

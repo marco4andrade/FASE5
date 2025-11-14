@@ -19,19 +19,38 @@ class SupportPage extends StatelessWidget {
             children: [
               const Pragma4Text('Preguntas Frecuentes'),
               const SizedBox(height: 16),
-              _faqItem(
-                '¿Cómo realizo un pedido?',
-                'Explora productos, agrégalos al carrito y confirma el checkout.',
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Pragma4CardComponent(
+                  title: '¿Cómo realizo un pedido?',
+                  content: const Pragma4Text(
+                    'Explora productos, agrégalos al carrito y confirma el checkout.',
+                  ),
+                ),
               ),
-              _faqItem(
-                'Métodos de pago',
-                'Aceptamos tarjetas y otros métodos (placeholder).',
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Pragma4CardComponent(
+                  title: 'Métodos de pago',
+                  content: const Pragma4Text(
+                    'Aceptamos tarjetas y otros métodos (placeholder).',
+                  ),
+                ),
               ),
-              _faqItem(
-                'Devoluciones',
-                'Dentro de 30 días con empaque original.',
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Pragma4CardComponent(
+                  title: 'Devoluciones',
+                  content: const Pragma4Text('Dentro de 30 días con empaque original.'),
+                ),
               ),
-              _faqItem('Seguimiento', 'Recibirás emails automáticos.'),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Pragma4CardComponent(
+                  title: 'Seguimiento',
+                  content: const Pragma4Text('Recibirás emails automáticos.'),
+                ),
+              ),
             ],
           );
           final contact = Pragma4CardComponent(
@@ -70,9 +89,3 @@ class SupportPage extends StatelessWidget {
   }
 }
 
-Widget _faqItem(String title, String body) {
-  return Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Pragma4CardComponent(title: title, content: Pragma4Text(body)),
-  );
-}

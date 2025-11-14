@@ -1,5 +1,6 @@
 import 'package:fakestore_fase3_mandrade/fakestore_fase3_mandrade.dart' as fs;
 import '../../../core/exceptions/app_exceptions.dart';
+import '../../../core/routing/navigation_registry.dart';
 
 /// Casos de uso para autenticación
 /// Encapsula toda la lógica de negocio de autenticación usando el paquete fakestore directamente
@@ -32,9 +33,17 @@ class AuthUsecases {
   /// Cierra sesión del usuario
   /// Solo retorna true sin manejar token ya que no se guarda persistentemente
   Future<void> logout() async {
-    // No hay token que limpiar ya que no se guarda persistentemente
-    // El logout solo indica que el usuario quiere cerrar sesión
-    // La lógica de navegación se maneja en el BLoC/UI
+    // Nota de arquitectura:
+    // - El dominio NO debe acoplarse a UI (GoRouter/Navigator). Para permitir
+    //   solicitar navegación al login desde aquí, se usa una abstracción
+    //   NavigationService (inyectada vía un registro) definida en core/.
+    // - Esto mantiene Clean Architecture: el dominio desconoce detalles de UI
+    //   pero puede expresar la intención de navegación.
+
+    // Si en el futuro se persiste un token, aquí debería limpiarse.
+
+    // Solicitar navegación al login mediante el servicio registrado por la UI.
+    NavigationRegistry.instance.goToLogin();
   }
 
   /// Verifica si hay un token válido
